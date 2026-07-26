@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Time! — Present Perfect Adventure</title>
+<style>
+:root{
+  --pink:#ff5d8f; --purple:#7b5cff; --blue:#2fa8ff; --teal:#1ec8b0;
+  --yellow:#ffcb45; --orange:#ff8a3d; --green:#39c46b; --red:#ff5a5a;
+  --ink:#2b2350; --paper:#fff; --soft:#f3f0ff; --shadow:rgba(43,35,80,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Comic Sans MS','Trebuchet MS',Verdana,sans-serif;
+  font-size:20px; color:var(--ink); line-height:1.5;
+  background:linear-gradient(135deg,#ffe6f0 0%,#e7f0ff 50%,#e6fff7 100%);
+  background-attachment:fixed; min-height:100vh; padding-bottom:90px;
+}
+h1,h2,h3{line-height:1.2;}
+h2{font-size:1.9rem; color:var(--purple); margin-bottom:.4em;}
+h3{font-size:1.4rem; color:var(--pink); margin:.6em 0 .3em;}
+p{margin:.4em 0;}
+img{max-width:100%;}
+
+/* ===== Top bar ===== */
+#topbar{
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  background:var(--paper); box-shadow:0 3px 14px var(--shadow);
+  display:flex; align-items:center; gap:10px; padding:8px 14px;
+}
+#topbar .brand{font-size:1.15rem; font-weight:bold; color:var(--purple); white-space:nowrap;}
+#topbar .brand .globe{display:inline-block; animation:spin 8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+#progressWrap{flex:1; height:20px; background:var(--soft); border-radius:20px; overflow:hidden; min-width:80px;}
+#progressBar{height:100%; width:0%; border-radius:20px;
+  background:linear-gradient(90deg,var(--teal),var(--blue),var(--purple)); transition:width .5s;}
+#scoreChip{background:var(--yellow); color:var(--ink); font-weight:bold; border-radius:20px;
+  padding:5px 14px; white-space:nowrap; box-shadow:0 2px 0 #e0a800;}
+#menuBtn{font-size:1.6rem; background:none; border:none; cursor:pointer;}
+
+/* ===== Nav drawer ===== */
+#nav{
+  position:fixed; top:0; right:-320px; width:300px; max-width:85vw; height:100%; z-index:60;
+  background:var(--paper); box-shadow:-6px 0 24px var(--shadow); transition:right .35s;
+  padding:70px 14px 20px; overflow-y:auto;
+}
+#nav.open{right:0;}
+#nav h4{color:var(--purple); margin-bottom:8px; font-size:1.2rem;}
+#nav button{
+  display:block; width:100%; text-align:left; margin:6px 0; padding:12px 14px;
+  border:none; border-radius:14px; font-size:1rem; cursor:pointer; background:var(--soft);
+  color:var(--ink); font-family:inherit; transition:.2s;
+}
+#nav button:hover{background:var(--purple); color:#fff; transform:translateX(-4px);}
+#navClose{position:absolute; top:14px; right:14px; font-size:1.5rem; background:none; border:none; cursor:pointer;}
+#overlay{position:fixed; inset:0; background:rgba(43,35,80,.4); z-index:55; display:none;}
+#overlay.show{display:block;}
+
+/* ===== Sections ===== */
+main{max-width:900px; margin:80px auto 0; padding:14px;}
+.section{
+  display:none; background:var(--paper); border-radius:26px; padding:26px 22px;
+  box-shadow:0 10px 30px var(--shadow); animation:pop .5s ease;
+}
+.section.active{display:block;}
+@keyframes pop{from{opacity:0; transform:translateY(28px) scale(.97);} to{opacity:1; transform:none;}}
+.section-icon{font-size:3rem; text-align:center; display:block; margin-bottom:6px;}
+.lead{font-size:1.15rem; background:var(--soft); border-radius:16px; padding:14px 18px; margin:12px 0;}
+
+/* ===== Buttons ===== */
+.btn{
+  font-family:inherit; font-size:1.05rem; font-weight:bold; border:none; cursor:pointer;
+  border-radius:30px; padding:14px 26px; color:#fff; margin:6px 4px;
+  box-shadow:0 5px 0 rgba(0,0,0,.15); transition:.12s; background:var(--purple);
+}
+.btn:active{transform:translateY(4px); box-shadow:0 1px 0 rgba(0,0,0,.15);}
+.btn.big{font-size:1.35rem; padding:18px 40px;}
+.btn.green{background:var(--green); box-shadow:0 5px 0 #279e50;}
+.btn.blue{background:var(--blue); box-shadow:0 5px 0 #1f84cf;}
+.btn.pink{background:var(--pink); box-shadow:0 5px 0 #d63e6f;}
+.btn.orange{background:var(--orange); box-shadow:0 5px 0 #d96a24;}
+.btn.ghost{background:#fff; color:var(--purple); border:3px solid var(--purple); box-shadow:0 5px 0 #d8cfff;}
+.nav-row{display:flex; justify-content:space-between; margin-top:22px; flex-wrap:wrap;}
+
+/* ===== Objectives ===== */
+.obj-list{list-style:none; margin:12px 0;}
+.obj-list li{background:var(--soft); border-radius:14px; padding:12px 16px; margin:8px 0; font-size:1.1rem;}
+.obj-list li::before{content:"⭐ "; }
+
+/* ===== Speak button ===== */
+.speak{
+  background:var(--blue); color:#fff; border:none; border-radius:50%;
+  width:46px; height:46px; font-size:1.3rem; cursor:pointer; box-shadow:0 3px 0 #1f84cf; vertical-align:middle;
+}
+.speak:active{transform:translateY(3px); box-shadow:none;}
+
+/* ===== Vocabulary cards ===== */
+.vocab-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; margin-top:14px;}
+.vcard{background:linear-gradient(160deg,#fff,var(--soft)); border-radius:20px; padding:16px; box-shadow:0 6px 16px var(--shadow); border:3px solid #fff; transition:.2s;}
+.vcard:hover{transform:translateY(-5px); border-color:var(--purple);}
+.vcard .emoji{font-size:3rem; text-align:center; display:block;}
+.vcard .word{font-size:1.5rem; font-weight:bold; color:var(--purple); text-align:center;}
+.vcard .ipa{color:var(--teal); text-align:center; font-style:italic;}
+.vcard .pos{display:inline-block; background:var(--yellow); border-radius:10px; padding:2px 10px; font-size:.85rem; margin:4px 0;}
+.vcard .vn{color:var(--pink); font-weight:bold;}
+.vcard .ex{font-size:.95rem; background:#fff; border-left:5px solid var(--teal); border-radius:8px; padding:6px 10px; margin-top:6px;}
+.group-title{margin:20px 0 4px; text-align:center; background:linear-gradient(90deg,var(--pink),var(--purple)); color:#fff; border-radius:16px; padding:10px;}
+
+/* ===== Quiz ===== */
+.quiz-q{background:var(--soft); border-radius:16px; padding:16px; margin:14px 0;}
+.quiz-q .qtext{font-size:1.15rem; font-weight:bold; margin-bottom:10px;}
+.options{display:flex; flex-wrap:wrap; gap:10px;}
+.opt{
+  font-family:inherit; font-size:1.05rem; background:#fff; border:3px solid var(--purple);
+  color:var(--ink); border-radius:14px; padding:12px 18px; cursor:pointer; transition:.15s; flex:1 1 40%;
+}
+.opt:hover{background:var(--soft);}
+.opt.correct{background:var(--green); color:#fff; border-color:var(--green);}
+.opt.wrong{background:var(--red); color:#fff; border-color:var(--red);}
+.opt:disabled{cursor:default;}
+.feedback{font-weight:bold; margin-top:8px; min-height:1.4em;}
+.feedback.ok{color:var(--green);} .feedback.no{color:var(--red);}
+.gapinput{font-family:inherit; font-size:1.05rem; border:3px solid var(--purple); border-radius:12px; padding:8px 12px; width:150px;}
+.result-box{text-align:center; font-size:1.3rem; font-weight:bold; background:var(--yellow); border-radius:16px; padding:16px; margin-top:12px;}
+
+/* ===== Matching / drag ===== */
+.match-wrap{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.match-col{display:flex; flex-direction:column; gap:10px;}
+.match-item, .drop-zone, .drag-item{
+  border-radius:14px; padding:12px; font-size:1.05rem; text-align:center; cursor:pointer; transition:.15s;
+}
+.match-item{background:#fff; border:3px solid var(--blue);}
+.match-item.selected{background:var(--blue); color:#fff;}
+.match-item.done{background:var(--green); color:#fff; border-color:var(--green); cursor:default;}
+.drag-pool{display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; justify-content:center;}
+.drag-item{background:var(--orange); color:#fff; border:none; cursor:grab; box-shadow:0 3px 0 #d96a24;}
+.drag-item.used{opacity:.35;}
+.drop-zone{background:#fff; border:3px dashed var(--purple); min-width:120px; display:inline-block; margin:0 4px;}
+.drop-zone.filled{border-style:solid; background:var(--soft);}
+.drop-zone.ok{background:var(--green); color:#fff; border-color:var(--green);}
+.drop-zone.no{background:var(--red); color:#fff; border-color:var(--red);}
+.dz-sentence{font-size:1.1rem; margin:10px 0; line-height:2.2;}
+
+/* ===== Flashcards ===== */
+.fc-stage{perspective:1200px; max-width:360px; margin:16px auto;}
+.flashcard{position:relative; width:100%; height:300px; transform-style:preserve-3d; transition:transform .6s; cursor:pointer;}
+.flashcard.flipped{transform:rotateY(180deg);}
+.fc-face{position:absolute; inset:0; backface-visibility:hidden; border-radius:24px; display:flex;
+  flex-direction:column; align-items:center; justify-content:center; padding:20px; box-shadow:0 8px 22px var(--shadow);}
+.fc-front{background:linear-gradient(160deg,var(--teal),var(--blue)); color:#fff;}
+.fc-front .emoji{font-size:5rem;}
+.fc-front .word{font-size:2rem; font-weight:bold;}
+.fc-back{background:linear-gradient(160deg,var(--pink),var(--purple)); color:#fff; transform:rotateY(180deg);}
+.fc-back .vn{font-size:1.6rem; font-weight:bold;}
+.fc-controls{text-align:center;}
+.fc-count{font-weight:bold; color:var(--purple); margin:0 8px;}
+
+/* ===== Grammar ===== */
+.gram-box{background:var(--soft); border-radius:18px; padding:16px; margin:12px 0;}
+.formula{text-align:center; font-size:1.3rem; font-weight:bold; background:#fff; border-radius:14px; padding:14px; margin:10px 0;
+  border:3px dashed var(--purple);}
+.formula .h{color:var(--pink);} .formula .p{color:var(--teal);}
+.timeline{display:flex; align-items:center; gap:6px; margin:16px 0; font-size:.95rem; overflow-x:auto; padding-bottom:6px;}
+.tl-point{background:var(--purple); color:#fff; border-radius:12px; padding:8px 10px; white-space:nowrap;}
+.tl-line{flex:1; height:5px; background:var(--purple); min-width:24px;}
+.tl-now{background:var(--pink);}
+.chip-tags{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
+.chip{background:var(--yellow); border-radius:20px; padding:6px 14px; font-weight:bold;}
+table.ex-tbl{width:100%; border-collapse:collapse; margin:10px 0; font-size:1rem;}
+table.ex-tbl td{border:2px solid var(--soft); padding:8px 10px;}
+table.ex-tbl td:first-child{font-weight:bold; color:var(--purple); width:34%;}
+
+/* ===== Reading ===== */
+.reading{background:#fffdf5; border:3px solid var(--yellow); border-radius:18px; padding:18px; font-size:1.1rem; line-height:1.7;}
+.reading .hl{background:var(--yellow); border-radius:6px; padding:0 4px; cursor:help;}
+
+/* ===== Certificate ===== */
+#certificate{background:linear-gradient(160deg,#fffbe6,#fff); border:10px double var(--orange); border-radius:20px;
+  padding:26px; text-align:center; margin-top:16px;}
+#certificate .seal{font-size:3.5rem;}
+#certificate h2{color:var(--orange);}
+#certName{font-size:2rem; color:var(--purple); font-weight:bold; border-bottom:3px dashed var(--pink); display:inline-block; min-width:200px; padding:0 12px;}
+.cert-input{font-family:inherit; font-size:1.1rem; padding:10px 14px; border:3px solid var(--purple); border-radius:14px; width:240px; max-width:80%;}
+
+/* ===== Wheel game ===== */
+#wheelStage{position:relative; width:260px; height:260px; margin:14px auto;}
+#wheel{width:100%; height:100%; border-radius:50%; border:8px solid var(--purple); transition:transform 3.5s cubic-bezier(.2,.8,.2,1);}
+#wheelPin{position:absolute; top:-6px; left:50%; transform:translateX(-50%); font-size:2rem; z-index:2;}
+
+/* ===== Confetti ===== */
+.confetti{position:fixed; top:-20px; width:12px; height:12px; z-index:200; pointer-events:none; border-radius:2px;}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg); opacity:.9;}}
+
+/* ===== Footer ===== */
+footer{text-align:center; padding:22px; color:var(--ink); font-size:1rem; margin-top:20px;}
+footer .card{background:var(--paper); display:inline-block; border-radius:18px; padding:14px 24px; box-shadow:0 6px 16px var(--shadow);}
+footer b{color:var(--purple);}
+
+.badge{display:inline-block; background:var(--teal); color:#fff; border-radius:20px; padding:4px 12px; font-size:.9rem; margin:4px;}
+.hint{font-size:.95rem; color:#7a719c;}
+@media(max-width:560px){
+  body{font-size:20px;}
+  h2{font-size:1.6rem;}
+  .match-wrap{grid-template-columns:1fr;}
+  .opt{flex:1 1 100%;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<div id="topbar">
+  <span class="brand"><span class="globe">🌍</span> Travel Time!</span>
+  <div id="progressWrap"><div id="progressBar"></div></div>
+  <span id="scoreChip">⭐ 0</span>
+  <button id="menuBtn" aria-label="Menu" onclick="toggleNav()">☰</button>
+</div>
+
+<!-- ===== NAV ===== -->
+<div id="overlay" onclick="toggleNav()"></div>
+<nav id="nav">
+  <button id="navClose" onclick="toggleNav()">✖</button>
+  <h4>📚 Lesson Map</h4>
+  <div id="navList"></div>
+</nav>
+
+<main>
+<!-- Sections injected by JS -->
+</main>
+
+<footer>
+  <div class="card">
+    Bài học được thiết kế bởi <b>Thầy Lê Quốc Thông</b><br>
+    📞 Contact: <b>0961 923 983</b>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   DATA
+========================================================= */
+const VOCAB = [
+ // Travel & Transport
+ {w:"arrival",e:"🛬",ipa:"/əˈraɪvəl/",pos:"noun",def:"the time when you get to a place",vn:"sự đến",ex:"The arrival of the train is at 9 o'clock.",g:"Travel & Transport"},
+ {w:"departure",e:"🛫",ipa:"/dɪˈpɑːtʃə/",pos:"noun",def:"the time when you leave a place",vn:"sự khởi hành",ex:"Our departure is at 8 in the morning.",g:"Travel & Transport"},
+ {w:"destination",e:"📍",ipa:"/ˌdestɪˈneɪʃən/",pos:"noun",def:"the place you are going to",vn:"điểm đến",ex:"Our destination is the sunny beach.",g:"Travel & Transport"},
+ {w:"route",e:"🗺️",ipa:"/ruːt/",pos:"noun",def:"the way you go from one place to another",vn:"tuyến đường",ex:"This bus takes a very long route.",g:"Travel & Transport"},
+ {w:"connection",e:"🔀",ipa:"/kəˈnekʃən/",pos:"noun",def:"a train or plane you change to",vn:"chuyến nối",ex:"We caught our connection in Paris.",g:"Travel & Transport"},
+ {w:"reservation",e:"📝",ipa:"/ˌrezəˈveɪʃən/",pos:"noun",def:"when you book a seat or a room",vn:"sự đặt chỗ",ex:"I made a reservation for two seats.",g:"Travel & Transport"},
+ {w:"passenger",e:"🧍",ipa:"/ˈpæsɪndʒə/",pos:"noun",def:"a person who travels in a car, bus, or plane",vn:"hành khách",ex:"The passenger showed her ticket.",g:"Travel & Transport"},
+ {w:"fare",e:"💵",ipa:"/feə/",pos:"noun",def:"the money you pay to travel",vn:"tiền vé",ex:"The bus fare is two dollars.",g:"Travel & Transport"},
+ {w:"delay",e:"⏰",ipa:"/dɪˈleɪ/",pos:"noun",def:"when something is late",vn:"sự trì hoãn",ex:"There was a delay of one hour.",g:"Travel & Transport"},
+ {w:"seat",e:"💺",ipa:"/siːt/",pos:"noun",def:"a place where you sit",vn:"chỗ ngồi / ghế",ex:"My seat is next to the window.",g:"Travel & Transport"},
+ // Around the World
+ {w:"voyage",e:"⛴️",ipa:"/ˈvɔɪɪdʒ/",pos:"noun",def:"a long journey by sea",vn:"chuyến hải trình",ex:"They went on a long voyage across the ocean.",g:"Around the World"},
+ {w:"sail",e:"⛵",ipa:"/seɪl/",pos:"verb",def:"to travel on water in a boat",vn:"đi thuyền / giương buồm",ex:"We sail across the blue sea.",g:"Around the World"},
+ {w:"crew",e:"👨‍✈️",ipa:"/kruː/",pos:"noun",def:"the people who work on a ship or plane",vn:"thủy thủ đoàn",ex:"The crew helped all the passengers.",g:"Around the World"},
+ {w:"blog",e:"💻",ipa:"/blɒɡ/",pos:"noun",def:"a website where you write about your life",vn:"nhật ký trực tuyến",ex:"She writes a fun travel blog.",g:"Around the World"},
+ {w:"volunteer",e:"🙋",ipa:"/ˌvɒlənˈtɪə/",pos:"noun",def:"a person who helps without being paid",vn:"tình nguyện viên",ex:"He is a volunteer at the camp.",g:"Around the World"},
+ {w:"rebuild",e:"🏗️",ipa:"/ˌriːˈbɪld/",pos:"verb",def:"to build something again",vn:"xây dựng lại",ex:"They rebuild the houses after the storm.",g:"Around the World"},
+ {w:"hurricane",e:"🌀",ipa:"/ˈhʌrɪkən/",pos:"noun",def:"a very strong storm with wind and rain",vn:"bão lớn",ex:"The hurricane was very strong.",g:"Around the World"},
+ {w:"campsite",e:"⛺",ipa:"/ˈkæmpsaɪt/",pos:"noun",def:"a place where you put up a tent",vn:"khu cắm trại",ex:"We slept at a campsite in the forest.",g:"Around the World"},
+ {w:"sightseeing",e:"📸",ipa:"/ˈsaɪtsiːɪŋ/",pos:"noun",def:"visiting interesting places",vn:"tham quan",ex:"We went sightseeing in the old city.",g:"Around the World"},
+ {w:"tent",e:"🏕️",ipa:"/tent/",pos:"noun",def:"a cloth house you sleep in outside",vn:"lều",ex:"We put up our tent by the lake.",g:"Around the World"},
+ // Time expressions
+ {w:"ever",e:"❓",ipa:"/ˈevə/",pos:"adverb",def:"at any time in your life",vn:"từng / bao giờ",ex:"Have you ever been to London?",g:"Time Expressions"},
+ {w:"never",e:"🚫",ipa:"/ˈnevə/",pos:"adverb",def:"not at any time",vn:"chưa bao giờ",ex:"I have never eaten sushi.",g:"Time Expressions"},
+ {w:"already",e:"✅",ipa:"/ɔːlˈredi/",pos:"adverb",def:"before now, or sooner than expected",vn:"đã ... rồi",ex:"I have already finished my homework.",g:"Time Expressions"},
+ {w:"yet",e:"⏳",ipa:"/jet/",pos:"adverb",def:"until now (in questions and negatives)",vn:"chưa (cuối câu)",ex:"Have you finished your lunch yet?",g:"Time Expressions"},
+ {w:"just",e:"⚡",ipa:"/dʒʌst/",pos:"adverb",def:"a very short time ago",vn:"vừa mới",ex:"She has just arrived at the station.",g:"Time Expressions"},
+ {w:"since",e:"📅",ipa:"/sɪns/",pos:"preposition",def:"from a point in time until now",vn:"kể từ",ex:"I have lived here since 2020.",g:"Time Expressions"},
+ {w:"for",e:"⌛",ipa:"/fɔː/",pos:"preposition",def:"for a period of time",vn:"trong (khoảng)",ex:"I have studied English for three years.",g:"Time Expressions"}
+];
+const byWord = Object.fromEntries(VOCAB.map(v=>[v.w,v]));
+
+let SCORE = 0;
+let answeredKeys = new Set(); // prevent double-scoring
+
+/* =========================================================
+   SECTION DEFINITIONS (order + titles)
+========================================================= */
+const SECTIONS = [
+ {id:"intro",   icon:"🌟", title:"Welcome"},
+ {id:"warmup",  icon:"🧠", title:"Warm-up Game"},
+ {id:"vocab",   icon:"📖", title:"Vocabulary"},
+ {id:"vpractice",icon:"🎯", title:"Vocabulary Practice"},
+ {id:"flash",   icon:"🃏", title:"Flashcards"},
+ {id:"grammar", icon:"🔧", title:"Grammar"},
+ {id:"gpractice",icon:"✏️", title:"Grammar Practice"},
+ {id:"reading", icon:"📚", title:"Reading"},
+ {id:"listening",icon:"🎧", title:"Listening"},
+ {id:"speaking",icon:"🎤", title:"Speaking"},
+ {id:"writing", icon:"📝", title:"Writing"},
+ {id:"games",   icon:"🎡", title:"Review Games"},
+ {id:"test",    icon:"🏆", title:"Final Test"},
+ {id:"cert",    icon:"📜", title:"Certificate"},
+ {id:"summary", icon:"🎁", title:"Summary"}
+];
+let current = 0;
+
+/* =========================================================
+   HELPERS
+========================================================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ---- Score ---- */
+function addScore(pts,key){
+  if(key){ if(answeredKeys.has(key)) return; answeredKeys.add(key); }
+  SCORE+=pts;
+  const chip=$("#scoreChip"); chip.textContent="⭐ "+SCORE;
+  chip.style.transform="scale(1.4)"; setTimeout(()=>chip.style.transform="scale(1)",200);
+}
+
+/* ---- Speech synthesis (natural voice) ---- */
+let VOICE=null;
+function pickVoice(){
+  const vs=speechSynthesis.getVoices();
+  if(!vs.length) return;
+  const prefer=["Google US English","Google UK English Female","Samantha","Microsoft Aria Online (Natural) - English (United States)",
+    "Microsoft Jenny Online (Natural) - English (United States)","Karen","Moira","Serena","Microsoft Zira - English (United States)"];
+  for(const name of prefer){ const v=vs.find(x=>x.name===name); if(v){VOICE=v;return;} }
+  VOICE = vs.find(v=>/en-US/i.test(v.lang)&&/natural|google|samantha|aria|jenny/i.test(v.name))
+        || vs.find(v=>/en-GB/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang)) || vs[0];
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+function say(text,rate){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  if(VOICE) u.voice=VOICE;
+  u.rate=rate||0.92; u.pitch=1.05; u.lang=(VOICE&&VOICE.lang)||'en-US';
+  speechSynthesis.speak(u);
+}
+
+/* ---- Confetti ---- */
+function confetti(){
+  const cols=['#ff5d8f','#7b5cff','#2fa8ff','#1ec8b0','#ffcb45','#ff8a3d','#39c46b'];
+  for(let i=0;i<70;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.style.left=Math.random()*100+'vw'; c.style.background=cols[i%cols.length];
+    c.style.animation=`fall ${1.6+Math.random()*1.6}s ease-in forwards`; c.style.animationDelay=Math.random()*0.4+'s';
+    document.body.appendChild(c); setTimeout(()=>c.remove(),3600);
+  }
+}
+
+/* =========================================================
+   GENERIC QUIZ ENGINE
+   items: [{q, opts:[...], answer:index_or_string, tts?}]
+========================================================= */
+function buildMCQ(container, qid, items, opts={}){
+  const wrap=document.createElement('div');
+  items.forEach((it,i)=>{
+    const key=qid+"_"+i;
+    const box=document.createElement('div'); box.className='quiz-q';
+    const spk = it.tts ? `<button class="speak" onclick="say('${esc(it.tts).replace(/'/g,"\\'")}')">🔊</button> ` : "";
+    box.innerHTML=`<div class="qtext">${spk}${i+1}. ${it.q}</div>`;
+    const od=document.createElement('div'); od.className='options';
+    it.opts.forEach((o,oi)=>{
+      const b=document.createElement('button'); b.className='opt'; b.textContent=o;
+      b.onclick=()=>{
+        if(box.dataset.done) return;
+        const correct = (oi===it.answer)||(String(o).toLowerCase()===String(it.answer).toLowerCase());
+        $$('.opt',od).forEach(x=>x.disabled=true);
+        if(correct){ b.classList.add('correct'); fb.textContent="✅ Great job!"; fb.className="feedback ok"; addScore(1,key); }
+        else{ b.classList.add('wrong'); fb.textContent="❌ Try to remember it — the ⭐ answer is highlighted."; fb.className="feedback no";
+          $$('.opt',od).forEach((x,xi)=>{ if(xi===it.answer||String(x.textContent).toLowerCase()===String(it.answer).toLowerCase()) x.classList.add('correct'); }); }
+        box.dataset.done="1";
+      };
+      od.appendChild(b);
+    });
+    const fb=document.createElement('div'); fb.className='feedback';
+    box.appendChild(od); box.appendChild(fb); wrap.appendChild(box);
+  });
+  container.appendChild(wrap);
+  addRetry(container, wrap, ()=>buildMCQ(container,qid,items,opts));
+}
+
+/* ---- Gap fill (typed) ---- */
+function buildGap(container, qid, items){
+  const wrap=document.createElement('div');
+  items.forEach((it,i)=>{
+    const key=qid+"_"+i;
+    const box=document.createElement('div'); box.className='quiz-q';
+    box.innerHTML=`<div class="qtext">${i+1}. ${it.q.replace('___','<input class="gapinput" placeholder="type here">')}</div>`;
+    const inp=$('.gapinput',box);
+    const btn=document.createElement('button'); btn.className='btn blue'; btn.textContent="Check";
+    const fb=document.createElement('div'); fb.className='feedback';
+    btn.onclick=()=>{
+      if(box.dataset.done) return;
+      const val=(inp.value||"").trim().toLowerCase();
+      const ans=Array.isArray(it.answer)?it.answer.map(a=>a.toLowerCase()):[String(it.answer).toLowerCase()];
+      if(ans.includes(val)){ fb.textContent="✅ Perfect!"; fb.className="feedback ok"; inp.style.borderColor="#39c46b"; addScore(1,key); box.dataset.done="1"; inp.disabled=true; }
+      else{ fb.textContent=`❌ Almost! Correct answer: "${it.answer}"`; fb.className="feedback no"; inp.style.borderColor="#ff5a5a"; box.dataset.done="1"; inp.disabled=true; }
+    };
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')btn.click();});
+    box.appendChild(btn); box.appendChild(fb); wrap.appendChild(box);
+  });
+  container.appendChild(wrap);
+  addRetry(container, wrap, ()=>buildGap(container,qid,items));
+}
+
+/* ---- Retry button ---- */
+function addRetry(container, wrap, rebuild){
+  const r=document.createElement('button'); r.className='btn ghost'; r.textContent="🔄 Try again";
+  r.onclick=()=>{ wrap.remove(); r.remove(); rebuild(); };
+  container.appendChild(r);
+}
+
+/* ---- Matching game ---- */
+function buildMatch(container, qid, pairs){
+  const wrap=document.createElement('div');
+  const info=document.createElement('p'); info.className='hint'; info.textContent="Tap a word on the left, then tap its match on the right.";
+  wrap.appendChild(info);
+  const grid=document.createElement('div'); grid.className='match-wrap';
+  const left=document.createElement('div'); left.className='match-col';
+  const right=document.createElement('div'); right.className='match-col';
+  let sel=null, done=0;
+  const L=shuffle(pairs.map((p,i)=>({t:p[0],i}))), R=shuffle(pairs.map((p,i)=>({t:p[1],i})));
+  L.forEach(o=>{ const b=document.createElement('div'); b.className='match-item'; b.textContent=o.t; b.dataset.i=o.i; b.dataset.side='L';
+    b.onclick=()=>selMatch(b); left.appendChild(b); });
+  R.forEach(o=>{ const b=document.createElement('div'); b.className='match-item'; b.textContent=o.t; b.dataset.i=o.i; b.dataset.side='R';
+    b.onclick=()=>selMatch(b); right.appendChild(b); });
+  function selMatch(b){
+    if(b.classList.contains('done')) return;
+    if(!sel){ sel=b; b.classList.add('selected'); return; }
+    if(sel===b){ sel.classList.remove('selected'); sel=null; return; }
+    if(sel.dataset.side===b.dataset.side){ sel.classList.remove('selected'); sel=b; b.classList.add('selected'); return; }
+    if(sel.dataset.i===b.dataset.i){ sel.classList.remove('selected'); sel.classList.add('done'); b.classList.add('done');
+      addScore(1,qid+"_"+sel.dataset.i); sel=null; done++; if(done===pairs.length){ msg.textContent="🎉 All matched! You are a star!"; confetti(); } }
+    else{ const a=sel; a.classList.add('wrong'); b.classList.add('wrong'); setTimeout(()=>{a.classList.remove('wrong','selected');b.classList.remove('wrong');},600); sel=null; }
+  }
+  grid.appendChild(left); grid.appendChild(right); wrap.appendChild(grid);
+  const msg=document.createElement('div'); msg.className='feedback ok'; wrap.appendChild(msg);
+  container.appendChild(wrap);
+  addRetry(container, wrap, ()=>buildMatch(container,qid,pairs));
+}
+
+/* ---- Drag & drop (fill sentences) ---- */
+function buildDrag(container, qid, data){
+  // data: {words:[...], items:[{before, answer, after}]}
+  const wrap=document.createElement('div');
+  const pool=document.createElement('div'); pool.className='drag-pool';
+  const usedCount={};
+  shuffle(data.words).forEach(w=>{
+    const d=document.createElement('div'); d.className='drag-item'; d.textContent=w; d.draggable=true;
+    d.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text',w); dragging=d; });
+    d.addEventListener('click',()=>{ if(activeZone && !activeZone.dataset.done) dropWord(activeZone,w,d); });
+    pool.appendChild(d);
+  });
+  wrap.appendChild(pool);
+  let dragging=null, activeZone=null;
+  data.items.forEach((it,i)=>{
+    const key=qid+"_"+i;
+    const s=document.createElement('div'); s.className='dz-sentence';
+    const zone=document.createElement('span'); zone.className='drop-zone'; zone.textContent="drop here"; zone.dataset.ans=it.answer.toLowerCase(); zone.dataset.key=key;
+    zone.addEventListener('dragover',e=>e.preventDefault());
+    zone.addEventListener('drop',e=>{ e.preventDefault(); if(zone.dataset.done) return; const w=e.dataTransfer.getData('text'); dropWord(zone,w,dragging); });
+    zone.addEventListener('click',()=>{ $$('.drop-zone',wrap).forEach(z=>z.style.outline=''); activeZone=zone; zone.style.outline="4px solid #ffcb45"; });
+    s.append(document.createTextNode((i+1)+". "+it.before+" "), zone, document.createTextNode(" "+(it.after||"")));
+    wrap.appendChild(s);
+  });
+  function dropWord(zone,w,dEl){
+    if(zone.dataset.done) return;
+    zone.textContent=w; zone.classList.add('filled');
+    if(w.toLowerCase()===zone.dataset.ans){ zone.classList.add('ok'); zone.dataset.done="1"; addScore(1,zone.dataset.key); if(dEl)dEl.classList.add('used'); }
+    else{ zone.classList.add('no'); setTimeout(()=>{ zone.classList.remove('no','filled'); zone.textContent="drop here"; },800); }
+  }
+  const tip=document.createElement('p'); tip.className='hint'; tip.textContent="Tip: drag a word into the box — or tap a box then tap a word.";
+  wrap.appendChild(tip);
+  container.appendChild(wrap);
+  addRetry(container, wrap, ()=>buildDrag(container,qid,data));
+}
+
+/* =========================================================
+   SECTION HTML BUILDERS
+========================================================= */
+function navButtons(){ return `<div class="nav-row">
+  <button class="btn ghost" onclick="go(current-1)">⬅ Back</button>
+  <button class="btn green" onclick="go(current+1)">Next ➡</button></div>`; }
+
+function sectionHTML(id){
+  switch(id){
+  case "intro": return `
+    <span class="section-icon">✈️🌍🚂</span>
+    <h2 style="text-align:center">Travel Time! <br>A Present Perfect Adventure</h2>
+    <div class="lead">Hello young traveller! 🧳 Today we go on a big trip around the world. We will learn <b>travel words</b> and a magic tense called the <b>Present Perfect</b> — the tense we use to talk about our adventures!</div>
+    <h3>🎯 What will I learn?</h3>
+    <ul class="obj-list">
+      <li>30 fun travel and adventure words</li>
+      <li>How to say <b>have / has + past participle</b></li>
+      <li>Use <b>ever, never, just, already, yet, for, since</b></li>
+      <li>Ask friends: <b>"Have you ever…?"</b></li>
+      <li>Read, listen, speak and write about trips</li>
+    </ul>
+    <div style="text-align:center"><button class="btn big pink" onclick="go(1)">🚀 Start Lesson!</button></div>`;
+
+  case "warmup": return `
+    <span class="section-icon">🧠</span><h2>Warm-up: Guess the Travel Word!</h2>
+    <p class="lead">Look at the emoji clue and guess the word. Tap 🔊 to hear it. Let's wake up our brains! 🌈</p>
+    <div id="warmupHost"></div>${navButtons()}`;
+
+  case "vocab": return `
+    <span class="section-icon">📖</span><h2>Vocabulary — Look & Listen</h2>
+    <p class="lead">Here are our 30 travel words. Tap the <b>🔊 button</b> on each card to hear it. Read the meaning in English and Vietnamese!</p>
+    <div id="vocabHost"></div>${navButtons()}`;
+
+  case "vpractice": return `
+    <span class="section-icon">🎯</span><h2>Vocabulary Practice</h2>
+    <p class="lead">Time to play! Each game has 8 questions. Ready? 💪</p>
+    <div id="vpHost"></div>${navButtons()}`;
+
+  case "flash": return `
+    <span class="section-icon">🃏</span><h2>Flashcards</h2>
+    <p class="lead">Tap the card to flip it. See the word, hear it, and check the meaning! 🔄</p>
+    <div class="fc-stage"><div class="flashcard" id="flashcard" onclick="flipCard()"></div></div>
+    <div class="fc-controls">
+      <button class="btn blue" onclick="fcPrev()">⬅ Prev</button>
+      <span class="fc-count"><span id="fcNum">1</span> / ${VOCAB.length}</span>
+      <button class="btn blue" onclick="fcNext()">Next ➡</button><br>
+      <button class="btn green" onclick="fcSpeak()">🔊 Say it</button>
+    </div>${navButtons()}`;
+
+  case "grammar": return `
+    <span class="section-icon">🔧</span><h2>Grammar: The Present Perfect</h2>
+    <div class="gram-box">
+      <h3>1. The magic formula</h3>
+      <div class="formula"><span class="h">have / has</span> + <span class="p">past participle</span></div>
+      <p>We use it to connect the <b>past</b> and <b>now</b>. The exact time is not important — the adventure is! 🎒</p>
+      <div class="timeline">
+        <span class="tl-point">Past 🕐</span><span class="tl-line"></span>
+        <span class="tl-point">…experience…</span><span class="tl-line"></span>
+        <span class="tl-point tl-now">NOW ⭐</span>
+      </div>
+    </div>
+    <div class="gram-box">
+      <h3>2. When do we use it?</h3>
+      <table class="ex-tbl">
+        <tr><td>Experiences (ever / never)</td><td>I <b>have visited</b> Japan. She <b>has never flown</b>.</td></tr>
+        <tr><td>Recent news (just / already / yet)</td><td>The train <b>has just left</b>. Have you packed <b>yet</b>?</td></tr>
+        <tr><td>Started in past, still true (for / since)</td><td>We <b>have lived</b> here <b>for</b> 5 years.</td></tr>
+        <tr><td>How long…?</td><td><b>How long have</b> you <b>studied</b> English?</td></tr>
+      </table>
+      <button class="speak" onclick="say('I have visited Japan. She has never flown. The train has just left. We have lived here for five years.')">🔊</button> Listen to the examples
+    </div>
+    <div class="gram-box">
+      <h3>3. Little time-word helpers</h3>
+      <div class="chip-tags">
+        <span class="chip">ever</span><span class="chip">never</span><span class="chip">just</span>
+        <span class="chip">already</span><span class="chip">yet</span><span class="chip">for</span><span class="chip">since</span>
+      </div>
+      <p><b>for</b> + a period ⌛ (for two hours, for a week)<br>
+      <b>since</b> + a point in time 📅 (since Monday, since 2020)</p>
+    </div>
+    <div class="gram-box">
+      <h3>4. Key sentences to remember</h3>
+      <table class="ex-tbl">
+        <tr><td>Question</td><td>Have you <b>ever</b> been to the beach?</td></tr>
+        <tr><td>Yes / No</td><td>Yes, I have. / No, I haven't.</td></tr>
+        <tr><td>News</td><td>I've <b>just / already</b> eaten.</td></tr>
+        <tr><td>Not finished</td><td>I haven't packed <b>yet</b>.</td></tr>
+        <tr><td>How long</td><td>How long have you lived here?</td></tr>
+      </table>
+    </div>${navButtons()}`;
+
+  case "gpractice": return `
+    <span class="section-icon">✏️</span><h2>Grammar Practice</h2>
+    <p class="lead">Let's practise the Present Perfect! Choose, fill, build and fix. 🛠️</p>
+    <div id="gpHost"></div>${navButtons()}`;
+
+  case "reading": return `
+    <span class="section-icon">📚</span><h2>Reading: Mai's Travel Blog</h2>
+    <p class="lead">Read Mai's blog post. Hover the <span class="hl">yellow words</span> for help, and tap 🔊 to listen.</p>
+    <button class="btn blue" onclick="say(document.getElementById('readText').innerText)">🔊 Read to me</button>
+    <div class="reading" id="readText">
+      <p><b>My Big Adventure! 🌏</b></p>
+      <p>Hi everyone! My name is Mai and I love travelling. I <b>have just arrived</b> at a beautiful
+      <span class="hl" title="the place you are going to">destination</span> — a little island!
+      Our <span class="hl" title="a long journey by sea">voyage</span> on the boat was long, but the
+      <span class="hl" title="the people who work on a ship">crew</span> was very kind.</p>
+      <p>I <b>have never</b> slept in a <span class="hl" title="a cloth house you sleep in outside">tent</span> before,
+      but tonight I will sleep at the <span class="hl" title="a place where you put up a tent">campsite</span>.
+      A big <span class="hl" title="a very strong storm">hurricane</span> hit this island last year, so we are
+      <span class="hl" title="to build again">volunteers</span> and we help
+      <span class="hl" title="to build again">rebuild</span> the houses.</p>
+      <p>I <b>have already</b> done lots of <span class="hl" title="visiting interesting places">sightseeing</span>.
+      I <b>have</b> been here <b>for</b> three days. Have you <b>ever</b> been on an adventure like this? Write to me! 💌</p>
+    </div>
+    <h3>❓ Comprehension</h3>
+    <div id="readHost"></div>${navButtons()}`;
+
+  case "listening": return `
+    <span class="section-icon">🎧</span><h2>Listening: At the Train Station</h2>
+    <p class="lead">Press ▶ Play and listen carefully. You can listen many times! Then answer the questions. 🚉</p>
+    <div style="text-align:center">
+      <button class="btn big green" onclick="playListening()">▶ Play Audio</button>
+      <button class="btn ghost" onclick="playListening(0.75)">🐢 Play Slowly</button>
+    </div>
+    <p class="hint" style="text-align:center">🔒 Tip: try to answer without reading. Tap below to show the words if you need help.</p>
+    <div style="text-align:center"><button class="btn blue" onclick="toggleScript()">👀 Show / Hide text</button></div>
+    <div class="reading" id="listenScript" style="display:none"></div>
+    <h3>❓ Listen & Answer</h3>
+    <div id="listenHost"></div>${navButtons()}`;
+
+  case "speaking": return `
+    <span class="section-icon">🎤</span><h2>Speaking Practice</h2>
+    <p class="lead">Speak out loud! 🗣️ Listen to the model with 🔊, then say it yourself. Ask a friend too!</p>
+    <div id="speakHost"></div>${navButtons()}`;
+
+  case "writing": return `
+    <span class="section-icon">📝</span><h2>Writing Practice</h2>
+    <p class="lead">Write your own sentences. Use the Present Perfect! I will save your work in the box. ✍️</p>
+    <div id="writeHost"></div>${navButtons()}`;
+
+  case "games": return `
+    <span class="section-icon">🎡</span><h2>Review Games</h2>
+    <p class="lead">Fun time! Spin the wheel and answer, or play the memory challenge. 🎉</p>
+    <h3>🎡 Spin & Answer</h3>
+    <div id="wheelStage"><div id="wheelPin">🔻</div><canvas id="wheel" width="260" height="260"></canvas></div>
+    <div style="text-align:center"><button class="btn pink big" onclick="spinWheel()">🎡 SPIN!</button></div>
+    <div id="wheelQ" class="quiz-q" style="display:none"></div>
+    <h3 style="margin-top:24px">🧩 Memory Challenge</h3>
+    <p class="hint">Find the matching pairs: the word and its meaning!</p>
+    <div id="memHost"></div>${navButtons()}`;
+
+  case "test": return `
+    <span class="section-icon">🏆</span><h2>Final Assessment</h2>
+    <p class="lead">Show what you know! A mix of everything. Do your best, little traveller! 🌟</p>
+    <div id="testHost"></div>
+    <div style="text-align:center"><button class="btn big green" onclick="finishTest()">✅ Finish Test</button></div>
+    <div id="testResult"></div>${navButtons()}`;
+
+  case "cert": return `
+    <span class="section-icon">📜</span><h2>Your Certificate</h2>
+    <p class="lead">Type your name and get your special travel certificate! 🎖️</p>
+    <div style="text-align:center">
+      <input class="cert-input" id="nameInput" placeholder="Type your name" maxlength="24">
+      <button class="btn green" onclick="makeCert()">🎉 Make my certificate!</button>
+    </div>
+    <div id="certificate" style="display:none">
+      <div class="seal">🏅</div>
+      <h2>Certificate of Achievement</h2>
+      <p>This certificate is proudly given to</p>
+      <p><span id="certName">Traveller</span></p>
+      <p>for completing the <b>Travel &amp; Present Perfect Adventure</b>! ✈️🌍</p>
+      <p style="font-size:1.3rem">Score: <b id="certScore">0</b> ⭐ &nbsp; | &nbsp; Progress: <b id="certProg">100%</b></p>
+      <p class="hint" id="certDate"></p>
+      <p style="margin-top:10px">Teacher: <b>Thầy Lê Quốc Thông</b></p>
+      <button class="btn blue" onclick="window.print()">🖨️ Print / Save</button>
+    </div>${navButtons()}`;
+
+  case "summary": return `
+    <span class="section-icon">🎁</span><h2>Lesson Summary</h2>
+    <p class="lead">Wow! You have finished the whole adventure! Here is everything we learned. 🥳</p>
+    <div class="gram-box"><h3>📖 Vocabulary (30 words)</h3><div id="sumVocab" class="chip-tags"></div></div>
+    <div class="gram-box"><h3>🔧 Grammar</h3>
+      <div class="formula"><span class="h">have / has</span> + <span class="p">past participle</span></div>
+      <p>Use it for experiences (<b>ever/never</b>), recent news (<b>just/already/yet</b>), and things that continue now (<b>for/since</b>).</p>
+    </div>
+    <div class="gram-box"><h3>🔑 Key sentences</h3>
+      <p>• Have you <b>ever</b> been to…? <button class="speak" onclick="say('Have you ever been to the beach?')">🔊</button><br>
+      • I've <b>just</b> arrived. <button class="speak" onclick="say('I have just arrived.')">🔊</button><br>
+      • I haven't packed <b>yet</b>. <button class="speak" onclick="say(\"I haven't packed yet.\")">🔊</button><br>
+      • I've lived here <b>for</b> 3 years / <b>since</b> 2020. <button class="speak" onclick="say('I have lived here for three years, since twenty twenty.')">🔊</button></p>
+    </div>
+    <div class="result-box">Final Score: <span id="sumScore">0</span> ⭐<br>You are an amazing traveller! 🌟</div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="btn pink big" onclick="go(13)">📜 Get Certificate</button>
+      <button class="btn ghost" onclick="go(0)">🔁 Start Again</button>
+    </div>`;
+  }
+  return "<p>Coming soon…</p>";
+}
+
+/* =========================================================
+   RENDER + NAVIGATION
+========================================================= */
+const main=$("main");
+function renderAll(){
+  main.innerHTML="";
+  SECTIONS.forEach((s,i)=>{
+    const sec=document.createElement('section');
+    sec.className='section'+(i===0?' active':'');
+    sec.id='sec-'+s.id; sec.dataset.index=i;
+    sec.innerHTML=sectionHTML(s.id);
+    main.appendChild(sec);
+  });
+  // nav list
+  const nl=$("#navList"); nl.innerHTML="";
+  SECTIONS.forEach((s,i)=>{
+    const b=document.createElement('button'); b.innerHTML=`${s.icon} ${s.title}`;
+    b.onclick=()=>{ go(i); toggleNav(); }; nl.appendChild(b);
+  });
+  initSectionContent(0);
+}
+const built=new Set();
+function initSectionContent(i){
+  if(built.has(i)) return; built.add(i);
+  const id=SECTIONS[i].id;
+  if(id==="warmup")   buildWarmup();
+  if(id==="vocab")    buildVocab();
+  if(id==="vpractice")buildVPractice();
+  if(id==="flash")    initFlash();
+  if(id==="gpractice")buildGPractice();
+  if(id==="reading")  buildReadingQ();
+  if(id==="listening")buildListening();
+  if(id==="speaking") buildSpeaking();
+  if(id==="writing")  buildWriting();
+  if(id==="games")    buildGames();
+  if(id==="test")     buildTest();
+  if(id==="summary")  buildSummary();
+}
+function go(i){
+  i=Math.max(0,Math.min(SECTIONS.length-1,i));
+  $$('.section').forEach(s=>s.classList.remove('active'));
+  const sec=$('#sec-'+SECTIONS[i].id); sec.classList.add('active');
+  current=i; initSectionContent(i);
+  if(SECTIONS[i].id==="summary"){ const ss=$("#sumScore"); if(ss) ss.textContent=SCORE; }
+  if(SECTIONS[i].id==="cert"){ const cs=$("#certScore"); if(cs) cs.textContent=SCORE; }
+  const pct=Math.round(((i)/(SECTIONS.length-1))*100);
+  $("#progressBar").style.width=pct+"%";
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(i===SECTIONS.length-1) confetti();
+}
+function toggleNav(){ $("#nav").classList.toggle('open'); $("#overlay").classList.toggle('show'); }
+
+/* =========================================================
+   WARM-UP
+========================================================= */
+function buildWarmup(){
+  const host=$("#warmupHost"); if(!host) return;
+  const picks=shuffle(VOCAB).slice(0,6);
+  const items=picks.map(v=>{
+    const others=shuffle(VOCAB.filter(x=>x.w!==v.w)).slice(0,3).map(x=>x.w);
+    const opts=shuffle([v.w,...others]);
+    return {q:`Guess the word: <span style="font-size:2rem">${v.e}</span> — <i>${v.def}</i>`, opts, answer:opts.indexOf(v.w), tts:v.w};
+  });
+  buildMCQ(host,"warm",items);
+}
+
+/* =========================================================
+   VOCABULARY CARDS
+========================================================= */
+function buildVocab(){
+  const host=$("#vocabHost"); if(!host) return;
+  const groups=[...new Set(VOCAB.map(v=>v.g))];
+  groups.forEach(g=>{
+    const h=document.createElement('div'); h.className='group-title'; h.textContent=g; host.appendChild(h);
+    const grid=document.createElement('div'); grid.className='vocab-grid';
+    VOCAB.filter(v=>v.g===g).forEach(v=>{
+      const c=document.createElement('div'); c.className='vcard';
+      c.innerHTML=`<span class="emoji">${v.e}</span>
+        <div class="word">${v.w} <button class="speak" title="listen">🔊</button></div>
+        <div class="ipa">${v.ipa}</div>
+        <div style="text-align:center"><span class="pos">${v.pos}</span></div>
+        <div>📘 ${v.def}</div>
+        <div class="vn">🇻🇳 ${v.vn}</div>
+        <div class="ex">💬 ${v.ex}</div>`;
+      $('.speak',c).onclick=()=>say(v.w+". "+v.ex);
+      grid.appendChild(c);
+    });
+    host.appendChild(grid);
+  });
+}
+
+/* =========================================================
+   VOCABULARY PRACTICE (5 tasks, 8 items each)
+========================================================= */
+function buildVPractice(){
+  const host=$("#vpHost"); if(!host) return;
+  const T=(t)=>{const h=document.createElement('h3');h.textContent=t;host.appendChild(h);};
+
+  // 1. Matching (8)
+  T("🔗 Task 1 — Match the word to its meaning (8)");
+  const mpicks=shuffle(VOCAB).slice(0,8);
+  buildMatch(host,"vmatch",mpicks.map(v=>[v.w,v.vn]));
+
+  // 2. Drag & drop into sentences (8)
+  T("🖐️ Task 2 — Drag the right word into each sentence (8)");
+  const dpicks=shuffle(VOCAB).slice(0,8);
+  buildDrag(host,"vdrag",{words:dpicks.map(v=>v.w),
+    items:dpicks.map(v=>({before:v.ex.split(new RegExp(v.w,'i'))[0]||"…", answer:v.w, after:v.ex.split(new RegExp(v.w,'i'))[1]||""}))});
+
+  // 3. Multiple choice: definition -> word (8)
+  T("✅ Task 3 — Choose the correct word (8)");
+  const cpicks=shuffle(VOCAB).slice(0,8);
+  buildMCQ(host,"vmc",cpicks.map(v=>{
+    const o=shuffle([v.w,...shuffle(VOCAB.filter(x=>x.w!==v.w)).slice(0,3).map(x=>x.w)]);
+    return {q:`Which word means: <i>${v.def}</i>?`, opts:o, answer:o.indexOf(v.w)};
+  }));
+
+  // 4. Gap fill (8)
+  T("✏️ Task 4 — Type the missing word (8)");
+  const gpicks=shuffle(VOCAB).slice(0,8);
+  buildGap(host,"vgap",gpicks.map(v=>({q:v.ex.replace(new RegExp(v.w,'i'),'___'), answer:v.w})));
+
+  // 5. Listening recognition (8)
+  T("🎧 Task 5 — Listen and choose the word you hear (8)");
+  const lpicks=shuffle(VOCAB).slice(0,8);
+  buildMCQ(host,"vlisten",lpicks.map(v=>{
+    const o=shuffle([v.w,...shuffle(VOCAB.filter(x=>x.w!==v.w)).slice(0,3).map(x=>x.w)]);
+    return {q:`Tap 🔊 then choose the word:`, opts:o, answer:o.indexOf(v.w), tts:v.w};
+  }));
+
+  // Production
+  T("🌟 Task 6 — Production: Your travel words!");
+  const prod=document.createElement('div'); prod.className='lead';
+  prod.innerHTML=`Choose <b>3 words</b> you like and make a sentence with each. Speak it out loud, then type it! 🗣️✍️
+    <br><textarea class="cert-input" style="width:100%;height:90px;margin-top:8px" placeholder="Example: I have visited a beautiful destination by the sea."></textarea>`;
+  host.appendChild(prod);
+}
+
+/* =========================================================
+   FLASHCARDS
+========================================================= */
+let fcIndex=0, fcFlipped=false;
+function initFlash(){ fcIndex=0; fcFlipped=false; renderFlash(); }
+function renderFlash(){
+  const v=VOCAB[fcIndex]; const card=$("#flashcard"); if(!card) return;
+  card.classList.remove('flipped'); fcFlipped=false;
+  card.innerHTML=`
+    <div class="fc-face fc-front"><span class="emoji">${v.e}</span><span class="word">${v.w}</span><span class="ipa" style="color:#eaffff">${v.ipa}</span></div>
+    <div class="fc-face fc-back"><span class="pos" style="color:#2b2350">${v.pos}</span><div class="vn">🇻🇳 ${v.vn}</div><p style="text-align:center">${v.def}</p><p class="ex" style="color:#2b2350">💬 ${v.ex}</p></div>`;
+  $("#fcNum").textContent=fcIndex+1;
+}
+function flipCard(){ const c=$("#flashcard"); fcFlipped=!fcFlipped; c.classList.toggle('flipped'); }
+function fcNext(){ fcIndex=(fcIndex+1)%VOCAB.length; renderFlash(); }
+function fcPrev(){ fcIndex=(fcIndex-1+VOCAB.length)%VOCAB.length; renderFlash(); }
+function fcSpeak(){ const v=VOCAB[fcIndex]; say(v.w+". "+v.ex); }
+
+/* =========================================================
+   GRAMMAR PRACTICE
+========================================================= */
+function buildGPractice(){
+  const host=$("#gpHost"); if(!host) return;
+  const T=(t)=>{const h=document.createElement('h3');h.textContent=t;host.appendChild(h);};
+
+  T("✅ Controlled Practice 1 — Choose the correct form");
+  buildMCQ(host,"g1",[
+    {q:"She ___ to Japan. (experience)", opts:["have been","has been","has been to","have gone"], answer:1},
+    {q:"I ___ my homework. Look! (already)", opts:["have already finished","has already finish","already have finished","am finish"], answer:0},
+    {q:"They ___ arrived at the station. (a moment ago)", opts:["has just","have just","just have","have yet"], answer:1},
+    {q:"We ___ eaten lunch ___.", opts:["haven't … yet","hasn't … yet","haven't … since","have … yet"], answer:0},
+    {q:"He has lived here ___ 2019.", opts:["for","since","yet","ever"], answer:1},
+    {q:"I have known Ben ___ five years.", opts:["since","for","just","yet"], answer:1},
+    {q:"___ you ever ridden a horse?", opts:["Has","Have","Did","Are"], answer:1},
+    {q:"The past participle of 'go' is…", opts:["goed","went","gone","going"], answer:2}
+  ]);
+
+  T("✏️ Controlled Practice 2 — Fill the gap (for / since / just / already / yet / ever / never)");
+  buildGap(host,"g2",[
+    {q:"I have lived in Hanoi ___ ten years.", answer:"for"},
+    {q:"We have been friends ___ 2018.", answer:"since"},
+    {q:"Have you ___ been to England?", answer:"ever"},
+    {q:"She has ___ eaten — she isn't hungry now.", answer:["just","already"]},
+    {q:"I haven't finished my book ___.", answer:"yet"},
+    {q:"He has ___ seen the sea. It's his first time!", answer:"never"},
+    {q:"They have ___ arrived. Their bags are still warm!", answer:"just"},
+    {q:"I have ___ done my homework, so I can play.", answer:"already"}
+  ]);
+
+  T("🧱 Controlled Practice 3 — Build the sentence (drag the words)");
+  buildDrag(host,"g3",{
+    words:["have","has","just","never","for","since","ever","yet"],
+    items:[
+      {before:"I", answer:"have", after:"visited Paris."},
+      {before:"She", answer:"has", after:"lost her ticket."},
+      {before:"The bus has", answer:"just", after:"left."},
+      {before:"I have", answer:"never", after:"seen snow."},
+      {before:"We've been here", answer:"for", after:"two days."},
+      {before:"He's lived here", answer:"since", after:"2020."},
+      {before:"Have you", answer:"ever", after:"flown in a plane?"},
+      {before:"They haven't packed", answer:"yet", after:"."}
+    ]});
+
+  T("🔍 Controlled Practice 4 — Find and fix the mistake");
+  buildMCQ(host,"g4",[
+    {q:"Which is CORRECT?", opts:["She have arrived.","She has arrived.","She has arrive.","She is arrived."], answer:1},
+    {q:"Which is CORRECT?", opts:["I have saw the sea.","I has seen the sea.","I have seen the sea.","I have see the sea."], answer:2},
+    {q:"Which is CORRECT?", opts:["We have lived here since 5 years.","We have lived here for 5 years.","We has lived here for 5 years.","We have live here for 5 years."], answer:1},
+    {q:"Which is CORRECT?", opts:["Have you ever went there?","Have you ever gone there?","Has you ever been there?","Have you ever being there?"], answer:1},
+    {q:"Which is CORRECT?", opts:["I haven't finished yet.","I haven't finished already.","I don't have finished yet.","I not have finished yet."], answer:0},
+    {q:"Which is CORRECT?", opts:["He has just leave.","He have just left.","He has just left.","He has just leaved."], answer:2},
+    {q:"Which is CORRECT?", opts:["They have lived here since Monday.","They have lived here for Monday.","They has lived here since Monday.","They have live here since Monday."], answer:0},
+    {q:"Which is CORRECT?", opts:["I've already ate.","I've already eaten.","I've already eat.","I have already eating."], answer:1}
+  ]);
+
+  // Production
+  const T2=document.createElement('div'); T2.className='gram-box';
+  T2.innerHTML=`<h3>🗣️ Production — Speaking & Writing</h3>
+    <p><b>Pair work:</b> Ask a friend 3 questions. Use "Have you ever…?" 👫
+    <button class="speak" onclick="say('Have you ever been to the beach? Have you ever eaten pizza? Have you ever seen a hurricane?')">🔊 Model</button></p>
+    <p><b>Write about you:</b> Finish these sentences honestly:</p>
+    <textarea class="cert-input" style="width:100%;height:110px" placeholder="I have never...
+I have already...
+I have lived in my town for/since...
+Have you ever...?"></textarea>`;
+  host.appendChild(T2);
+}
+
+/* =========================================================
+   READING QUESTIONS
+========================================================= */
+function buildReadingQ(){
+  const host=$("#readHost"); if(!host) return;
+  buildMCQ(host,"read",[
+    {q:"Where has Mai just arrived?", opts:["A big city","A little island","A mountain","A desert"], answer:1},
+    {q:"How did Mai travel there?", opts:["By plane","By car","By boat (voyage)","By train"], answer:2},
+    {q:"Has Mai slept in a tent before?", opts:["Yes, many times","No, never before","Yes, last week","We don't know"], answer:1},
+    {q:"Why are they volunteers?", opts:["To help rebuild houses","To sell tickets","To drive the boat","To cook food"], answer:0},
+    {q:"How long has Mai been on the island?", opts:["Three hours","Three weeks","Three days","Three years"], answer:2},
+    {q:"What word means 'a very strong storm'?", opts:["voyage","hurricane","campsite","crew"], answer:1}
+  ]);
+}
+
+/* =========================================================
+   LISTENING
+========================================================= */
+const LISTEN_TEXT="Attention passengers. The train to the beach has just arrived at platform two. "+
+  "We are sorry. There is a delay of ten minutes. Please check your reservation and find your seat. "+
+  "The fare is five dollars. Thank you and have a nice trip!";
+function playListening(rate){ say(LISTEN_TEXT, rate||0.88); }
+function toggleScript(){ const s=$("#listenScript"); s.style.display = s.style.display==='none' ? 'block':'none';
+  if(!s.dataset.done){ s.textContent="📝 "+LISTEN_TEXT; s.dataset.done="1"; } }
+function buildListening(){
+  const host=$("#listenHost"); if(!host) return;
+  buildMCQ(host,"listen",[
+    {q:"Where is the train going?", opts:["To the beach","To the city","To the mountain","To school"], answer:0},
+    {q:"Which platform has the train arrived at?", opts:["Platform one","Platform two","Platform ten","Platform five"], answer:1},
+    {q:"How long is the delay?", opts:["Five minutes","Two minutes","Ten minutes","One hour"], answer:2},
+    {q:"How much is the fare?", opts:["Two dollars","Ten dollars","Five dollars","Free"], answer:2},
+    {q:"What should passengers find?", opts:["Their seat","Their dog","Their teacher","Their tent"], answer:0},
+    {q:"The train 'has just arrived' means it arrived…", opts:["yesterday","a very short time ago","next week","never"], answer:1}
+  ]);
+}
+
+/* =========================================================
+   SPEAKING
+========================================================= */
+function buildSpeaking(){
+  const host=$("#speakHost"); if(!host) return;
+  const tasks=[
+    {t:"🔁 Repeat after me", lines:["Have you ever been to the beach?","I have just arrived home.","I haven't packed yet.","I have lived here for three years."]},
+    {t:"🗨️ Answer about you", lines:["Have you ever travelled by train?","Have you ever seen the sea?","What have you done today?"]},
+    {t:"👫 Ask your friend", lines:["Have you ever eaten sushi?","How long have you studied English?","Have you ever slept in a tent?"]}
+  ];
+  tasks.forEach(tk=>{
+    const b=document.createElement('div'); b.className='gram-box';
+    let html=`<h3>${tk.t}</h3>`;
+    tk.lines.forEach(l=>{ html+=`<p>• ${l} <button class="speak" onclick="say(${JSON.stringify(l)})">🔊</button></p>`; });
+    b.innerHTML=html; host.appendChild(b);
+  });
+  const tip=document.createElement('p'); tip.className='hint';
+  tip.textContent="⭐ Speak clearly and smile! Say each sentence 2 times.";
+  host.appendChild(tip);
+}
+
+/* =========================================================
+   WRITING
+========================================================= */
+function buildWriting(){
+  const host=$("#writeHost"); if(!host) return;
+  const prompts=[
+    "1) Write about a place you have visited. (I have visited…)",
+    "2) Write one thing you have never done. (I have never…)",
+    "3) Write how long you have lived in your town. (for / since)",
+    "4) Write a question with 'Have you ever…?'"
+  ];
+  prompts.forEach((p,i)=>{
+    const b=document.createElement('div'); b.className='gram-box';
+    b.innerHTML=`<p><b>${p}</b></p><textarea class="cert-input" style="width:100%;height:60px" placeholder="Write here..."></textarea>`;
+    host.appendChild(b);
+  });
+  const done=document.createElement('button'); done.className='btn green';
+  done.textContent="✅ I finished my writing (+3 ⭐)";
+  done.onclick=()=>{ addScore(3,"writing_done"); done.textContent="🎉 Well done, writer!"; done.disabled=true; confetti(); };
+  host.appendChild(done);
+}
+
+/* =========================================================
+   REVIEW GAMES: WHEEL + MEMORY
+========================================================= */
+const WHEEL_Q=[
+  {q:"Past participle of 'see'?", opts:["saw","seen","seed"], answer:1},
+  {q:"'___ you ever flown?'", opts:["Have","Has","Did"], answer:0},
+  {q:"I've lived here ___ 2020.", opts:["for","since","yet"], answer:1},
+  {q:"A long journey by sea is a…", opts:["voyage","fare","seat"], answer:0},
+  {q:"The money you pay to travel is the…", opts:["delay","fare","route"], answer:1},
+  {q:"'The bus has ___ left' (a moment ago)", opts:["yet","just","since"], answer:1},
+  {q:"A place you sleep in outside is a…", opts:["tent","crew","blog"], answer:0},
+  {q:"I have ___ eaten. I'm not hungry.", opts:["already","yet","ever"], answer:0}
+];
+let wheelAngle=0;
+function drawWheel(){
+  const cv=$("#wheel"); if(!cv) return; const ctx=cv.getContext&&cv.getContext('2d'); if(!ctx) return;
+  const cols=['#ff5d8f','#7b5cff','#2fa8ff','#1ec8b0','#ffcb45','#ff8a3d','#39c46b','#ff5a5a'];
+  const n=WHEEL_Q.length, step=2*Math.PI/n;
+  ctx.clearRect(0,0,260,260);
+  for(let i=0;i<n;i++){
+    ctx.beginPath(); ctx.moveTo(130,130);
+    ctx.arc(130,130,125,i*step,(i+1)*step); ctx.fillStyle=cols[i%cols.length]; ctx.fill();
+    ctx.save(); ctx.translate(130,130); ctx.rotate(i*step+step/2);
+    ctx.fillStyle="#fff"; ctx.font="bold 20px Arial"; ctx.textAlign="right"; ctx.fillText(i+1,110,6); ctx.restore();
+  }
+}
+function spinWheel(){
+  const idx=Math.floor(Math.random()*WHEEL_Q.length);
+  const n=WHEEL_Q.length, seg=360/n;
+  const target=360*4 + (360 - (idx*seg + seg/2)); // pointer at top
+  wheelAngle+=target;
+  const cv=$("#wheel"); cv.style.transform=`rotate(${wheelAngle}deg)`;
+  setTimeout(()=>{
+    const it=WHEEL_Q[idx]; const box=$("#wheelQ"); box.style.display='block'; box.innerHTML="";
+    const qt=document.createElement('div'); qt.className='qtext'; qt.textContent="🎯 "+it.q; box.appendChild(qt);
+    const od=document.createElement('div'); od.className='options';
+    it.opts.forEach((o,oi)=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=o;
+      b.onclick=()=>{ if(box.dataset.done)return; if(oi===it.answer){b.classList.add('correct');addScore(1,"wheel_"+Date.now());fb.textContent="✅ Correct! Spin again!";fb.className="feedback ok";confetti();}
+        else{b.classList.add('wrong');fb.textContent="❌ Oops! Answer: "+it.opts[it.answer];fb.className="feedback no";} box.dataset.done="1"; };
+      od.appendChild(b); });
+    box.appendChild(od); const fb=document.createElement('div'); fb.className='feedback'; box.appendChild(fb);
+    box.dataset.done="";
+  },3600);
+}
+function buildGames(){
+  drawWheel();
+  const mem=$("#memHost"); if(mem){ const picks=shuffle(VOCAB).slice(0,6); buildMatch(mem,"mem",picks.map(v=>[v.w,v.vn])); }
+}
+
+/* =========================================================
+   FINAL TEST (mixed)
+========================================================= */
+function buildTest(){
+  const host=$("#testHost"); if(!host) return;
+  const T=(t)=>{const h=document.createElement('h3');h.textContent=t;host.appendChild(h);};
+  T("Part A — Vocabulary");
+  const vp=shuffle(VOCAB).slice(0,5);
+  buildMCQ(host,"tA",vp.map(v=>{const o=shuffle([v.w,...shuffle(VOCAB.filter(x=>x.w!==v.w)).slice(0,3).map(x=>x.w)]);
+    return {q:`Which word means: <i>${v.def}</i>?`, opts:o, answer:o.indexOf(v.w)};}));
+  T("Part B — Grammar");
+  buildMCQ(host,"tB",[
+    {q:"She ___ never seen snow.", opts:["have","has","is","did"], answer:1},
+    {q:"We've been friends ___ 2019.", opts:["for","since","yet","ever"], answer:1},
+    {q:"Have you ___ been abroad?", opts:["ever","yet","just","for"], answer:0},
+    {q:"Past participle of 'eat'?", opts:["ate","eaten","eated","eating"], answer:1},
+    {q:"I haven't done it ___.", opts:["yet","just","since","ever"], answer:0}
+  ]);
+  T("Part C — Fill the gap");
+  buildGap(host,"tC",[
+    {q:"I have lived here ___ five years.", answer:"for"},
+    {q:"Have you ___ ridden a camel?", answer:"ever"},
+    {q:"She has ___ arrived (a moment ago).", answer:"just"}
+  ]);
+  T("Part D — Listening");
+  buildMCQ(host,"tD",[
+    {q:"Tap 🔊 — what did you hear?", opts:["arrival","departure","hurricane","reservation"], answer:2, tts:"hurricane"},
+    {q:"Tap 🔊 — what did you hear?", opts:["passenger","campsite","voyage","fare"], answer:0, tts:"passenger"}
+  ]);
+}
+function finishTest(){
+  const res=$("#testResult");
+  res.innerHTML=`<div class="result-box">🏁 Test finished!<br>Your total score is <b>${SCORE} ⭐</b><br>${SCORE>=25?"🌟 Superstar traveller!":"👍 Great effort — try Retry to score more!"}</div>`;
+  confetti(); res.scrollIntoView({behavior:'smooth'});
+}
+
+/* =========================================================
+   CERTIFICATE
+========================================================= */
+function makeCert(){
+  const name=($("#nameInput").value||"").trim()||"Amazing Traveller";
+  $("#certName").textContent=name;
+  $("#certScore").textContent=SCORE;
+  $("#certProg").textContent="100%";
+  const d=new Date();
+  $("#certDate").textContent="Date: "+d.toLocaleDateString();
+  $("#certificate").style.display="block";
+  confetti();
+  $("#certificate").scrollIntoView({behavior:'smooth'});
+}
+
+/* =========================================================
+   SUMMARY
+========================================================= */
+function buildSummary(){
+  const sv=$("#sumVocab"); if(sv){ VOCAB.forEach(v=>{ const c=document.createElement('span'); c.className='chip';
+    c.innerHTML=`${v.e} ${v.w}`; c.style.cursor='pointer'; c.title=v.vn; c.onclick=()=>say(v.w); sv.appendChild(c); }); }
+  const ss=$("#sumScore"); if(ss) ss.textContent=SCORE;
+}
+
+/* =========================================================
+   BOOT
+========================================================= */
+renderAll();
+// keep score + summary fresh when revisiting
+const _go=go;
+window.addEventListener('load',()=>{ if('speechSynthesis' in window) pickVoice(); });
+</script>
+</body>
+</html>
